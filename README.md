@@ -55,3 +55,23 @@ and verifies each file against its SHA-256 hash. A file that fails verification 
 | `schema.csv` | `1d24951e04eab46c6f9fecef6ce8e6b32a0a14a3f0eecdcf62f70833a74b3ff8` |
 
 All loading and transformation steps are done in Python; no manual spreadsheet editing is involved.
+
+## Cleaning
+
+```bash
+python scripts/clean_data.py
+```
+
+| Step | Rows |
+|---|---:|
+| Raw survey responses | 49,191 |
+| Professional developers | 37,467 |
+| **Salary sample** – employed with reported salary | 16,891 |
+| Salary >= $1,000 | 16,559 |
+| Trimmed to 1st-99th percentile ($2,107 - $449,575) | 16,228 |
+| Complete cases for the salary model | 15,486 |
+| **AI sample** – professional developers who answered the AI question and reported work experience | 25,358 |
+| Complete cases for the AI model | 20,450 |
+
+The full log is written to `results/cleaning_log.csv`; missing values per variable and the
+rule applied to each are in `results/missing_values.csv`.

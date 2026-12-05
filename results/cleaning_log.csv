@@ -1,0 +1,10 @@
+sample,step,rows,note
+raw,Raw survey responses,49191,results.csv
+salary,Professional developers,37467,MainBranch
+salary,Employed with reported salary,16891,"Employment, ConvertedCompYearly"
+salary,"Salary >= $1,000",16559,implausibly low salaries
+salary,Trim 1st-99th percentile,16228,"$2,107 - $449,575"
+salary,Complete cases for salary model,15486,"log_salary, work_exp, dev_type, manager, remote, org_size, education, country"
+ai,Professional developers,37467,MainBranch
+ai,Answered AI question with work experience,25358,"AISelect, WorkExp"
+ai,Complete cases for AI model,20450,"ai_use, work_exp, dev_type, remote, org_size, education, country"

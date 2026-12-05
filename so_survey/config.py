@@ -25,3 +25,23 @@ RAW_FILES = {
 RESULTS_CSV = RAW_DIR / "results.csv"
 SCHEMA_CSV = RAW_DIR / "schema.csv"
 CSV_ENCODING = "utf-8-sig"
+
+CLEANING_LOG_CSV = RESULTS_DIR / "cleaning_log.csv"
+MISSING_VALUES_CSV = RESULTS_DIR / "missing_values.csv"
+
+PROFESSIONAL_DEVELOPER = "I am a developer by profession"
+EMPLOYED = "Employed"
+MIN_SALARY_USD = 1_000
+SALARY_TRIM_QUANTILES = (0.01, 0.99)
+MAX_WORK_EXP_YEARS = 50
+MIN_COUNTRY_RESPONSES = 100
+MIN_DEV_TYPE_RESPONSES = 150
+OTHER = "Other"
+
+SALARY_MODEL_COLUMNS = [
+    "log_salary", "work_exp", "dev_type", "manager",
+    "remote", "org_size", "education", "country",
+]
+AI_MODEL_COLUMNS = [
+    "ai_use", "work_exp", "dev_type", "remote", "org_size", "education", "country",
+]
