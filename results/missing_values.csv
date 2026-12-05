@@ -1,0 +1,10 @@
+variable,salary_missing,salary_missing_pct,ai_missing,ai_missing_pct,handling
+log_salary,0,0.0,,,"Rows without salary dropped; salary < $1,000 and outside 1st-99th percentile dropped"
+work_exp,132,0.81,0,0.0,Values above 50 years set to missing; complete-case analysis
+dev_type,0,0.0,0,0.0,'Other (please specify)' and roles with < 150 responses merged into 'Other'
+manager,233,1.44,,,Neither individual contributor nor people manager = missing
+remote,76,0.47,3529,13.92,Two hybrid answers and 'Your choice' merged into 'Hybrid'
+org_size,262,1.61,4580,18.06,'Just me' and 'I don't know' set to missing
+education,136,0.84,265,1.05,'Other (please specify)' set to missing
+country,0,0.0,0,0.0,Countries with < 100 responses merged into 'Other'
+ai_use,,,0,0.0,Non-respondents dropped from the AI sample
