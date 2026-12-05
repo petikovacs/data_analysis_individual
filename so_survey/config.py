@@ -1,4 +1,4 @@
-"""Project-wide paths."""
+"""Project-wide paths and data source settings."""
 
 from pathlib import Path
 
@@ -10,3 +10,18 @@ RESULTS_DIR = ROOT / "results"
 FIGURES_DIR = RESULTS_DIR / "figures"
 TABLES_DIR = RESULTS_DIR / "tables"
 REPORT_DIR = ROOT / "report"
+
+SOURCE_COMMIT = "6ae2209cd35a55e92739ba82f7887fb86807a069"
+SOURCE_BASE_URL = (
+    "https://media.githubusercontent.com/media/StackExchange/Survey/"
+    f"{SOURCE_COMMIT}/packages/archive/2025"
+)
+
+RAW_FILES = {
+    "results.csv": "2d1f65308877282edfb4470520eabbc08cb499118432a3dcec6a66c086aa2baa",
+    "schema.csv": "1d24951e04eab46c6f9fecef6ce8e6b32a0a14a3f0eecdcf62f70833a74b3ff8",
+}
+
+RESULTS_CSV = RAW_DIR / "results.csv"
+SCHEMA_CSV = RAW_DIR / "schema.csv"
+CSV_ENCODING = "utf-8-sig"

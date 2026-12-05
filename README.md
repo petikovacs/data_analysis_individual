@@ -37,5 +37,21 @@ pytest
 
 ## Data
 
-The raw survey file is larger than GitHub's 100 MB file limit, so it is not committed.
+The raw survey file (141 MB) is larger than GitHub's 100 MB file limit, so it is not committed.
+Download it with:
+
+```bash
+python scripts/download_data.py
+```
+
+The script fetches `results.csv` (49,191 responses × 172 columns) and `schema.csv` (codebook)
+from the Stack Overflow survey archive, pinned to commit
+[`6ae2209`](https://github.com/StackExchange/Survey/tree/6ae2209cd35a55e92739ba82f7887fb86807a069/packages/archive/2025),
+and verifies each file against its SHA-256 hash. A file that fails verification is never saved.
+
+| File | SHA-256 |
+|---|---|
+| `results.csv` | `2d1f65308877282edfb4470520eabbc08cb499118432a3dcec6a66c086aa2baa` |
+| `schema.csv` | `1d24951e04eab46c6f9fecef6ce8e6b32a0a14a3f0eecdcf62f70833a74b3ff8` |
+
 All loading and transformation steps are done in Python; no manual spreadsheet editing is involved.
