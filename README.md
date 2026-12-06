@@ -14,7 +14,8 @@ Requires Python 3.11 or newer.
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+source .venv/bin/activate          # macOS / Linux
+.venv\Scripts\Activate.ps1         # Windows (PowerShell)
 pip install -r requirements.txt
 python scripts/run_analysis.py     # download, clean, analyse, plot (about 10 seconds)
 pytest                             # 51 tests, no data download needed
