@@ -1,4 +1,4 @@
-"""Render the report figures (results/figures/*.png) and the interactive dashboard (results/dashboard.html)."""
+"""Render the static figures (results/figures/*.png) and the interactive dashboard (results/dashboard.html)."""
 
 import argparse
 import sys
@@ -6,10 +6,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from so_survey import dashboard, figure_data, figures
 from so_survey.analysis import fit_ai, salary_models
 from so_survey.cleaning import clean
 from so_survey.data import load_survey
+from so_survey.pipeline import Models, step_figures
 
 
 def main() -> None:
@@ -19,10 +19,8 @@ def main() -> None:
     args = parser.parse_args()
 
     cleaned = clean(load_survey())
-    models = salary_models(cleaned.salary_model)
-    data = figure_data.build(cleaned, models, fit_ai(cleaned.ai_model))
-
-    for path in [*figures.make_all(data), dashboard.render(data, offline=args.offline)]:
+    models = Models(salary=salary_models(cleaned.salary_model), ai=fit_ai(cleaned.ai_model))
+    for path in step_figures(cleaned, models, offline=args.offline):
         print(path)
 
 

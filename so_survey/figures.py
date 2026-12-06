@@ -1,4 +1,4 @@
-"""Static figures for the written report (PNG, matplotlib)."""
+"""Static figures (PNG, matplotlib) for the README, notebook and presentation."""
 
 from pathlib import Path
 
@@ -206,7 +206,7 @@ def ai_odds_by_role(data: pd.DataFrame, n: int, path: Path) -> Path:
 
 
 def make_all(data: dict, figures_dir: Path = config.FIGURES_DIR) -> list[Path]:
-    """Render every report figure from the prepared figure data."""
+    """Render every static figure from the prepared figure data."""
     return [
         country_medians(data["country_medians"], figures_dir / "fig1_country_medians.png"),
         experience_curve(data["experience_curve"], data["peak_years"], figures_dir / "fig2_experience.png"),

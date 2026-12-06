@@ -1,0 +1,8 @@
+id,hypothesis,evidence,verdict
+H1,Experience raises salary with diminishing returns,"+7.3% in year one, peak after 24 years",Supported
+H2,Managers earn more,+0.6% (p = 0.74) next to roles; +6.9% (p < 0.001) without roles,Partly supported
+H3,Remote and hybrid workers earn more,Fully remote +29.6%; all 4 levels positive,Supported
+H4,Country explains the most,R² country only 0.464 vs all other factors 0.254,Supported
+H5,Less experienced developers use AI more,Odds × 0.81 per 10 years (p < 0.001),Supported
+H6,AI use differs by role,11 of 14 roles differ from back-end developers,Supported
+RQ3,"AI users earn more, all else equal",+4.2% (95% CI +2.0% to +6.5%),Positive association
