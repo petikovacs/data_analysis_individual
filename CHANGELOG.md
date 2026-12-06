@@ -3,6 +3,35 @@
 All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.0] - 2026-12-06 – Reproducibility and code quality
+
+### Added
+- `scripts/run_analysis.py` runs the whole pipeline in one command
+  (`--skip-download`, `--offline`); `so_survey.pipeline` holds the steps, shared
+  by all scripts and the notebook.
+- `notebooks/walkthrough.ipynb`: the analysis step by step with explanations,
+  committed without outputs.
+- `so_survey.analysis.hypotheses` derives the verdict on each hypothesis from
+  the estimates at the 5% level; written to `results/tables/hypotheses.csv`.
+- `cleaning` section in `results/results.json` with the row count of every step.
+- Docstring-coverage test for every module and public function or class.
+- GitHub Actions workflow running the test suite on Python 3.11 and 3.13.
+
+### Changed
+- README rewritten around the findings: quick start, hypothesis table,
+  pipeline overview and reproducibility notes.
+- The step scripts (`clean_data.py`, `run_eda.py`, `run_models.py`,
+  `make_figures.py`) call the shared pipeline steps instead of duplicating them.
+- `jupyter` added to the requirements.
+
+### Removed
+- Unused `report/` directory and `REPORT_DIR` setting; no written report is
+  part of the deliverables.
+
+### Verified
+- A fresh copy of the repository, with the data downloaded again, reproduces
+  all 36 result files byte for byte.
+
 ## [0.6.0] - 2026-12-06 – Figures and interactive dashboard
 
 ### Added

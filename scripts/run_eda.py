@@ -8,17 +8,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from so_survey.cleaning import clean
 from so_survey.data import load_survey
-from so_survey.eda import describe
-from so_survey.reporting import save_table, update_results
+from so_survey.pipeline import step_eda
 
 
 def main() -> None:
-    cleaned = clean(load_survey())
-    tables, summary = describe(cleaned.salary, cleaned.ai)
-    for name, table in tables.items():
-        save_table(table, name)
-    update_results("eda", summary)
-    print(json.dumps(summary, indent=2))
+    print(json.dumps(step_eda(clean(load_survey())), indent=2))
 
 
 if __name__ == "__main__":

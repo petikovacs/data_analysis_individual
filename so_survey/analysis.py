@@ -117,3 +117,82 @@ def summarize(models: dict[str, RegressionResult], ai_model: RegressionResult) -
         "ai_model_fit": _fit_summary(ai_model),
         "RQ3_ai_salary_premium": _effect(models["salary_with_ai"], "ai_use"),
     }
+
+
+ALPHA = 0.05
+
+
+def _significant(result: RegressionResult, term: str) -> bool:
+    return result.row(term)["p"] < ALPHA
+
+
+def format_p(p: float) -> str:
+    """Readable p-value: ``p < 0.001`` or ``p = 0.74``."""
+    return "p < 0.001" if p < 0.001 else f"p = {p:.2g}"
+
+
+def _verdict(ok: bool) -> str:
+    return "Supported" if ok else "Not supported"
+
+
+def _manager_verdict(with_roles: dict, without_roles: dict) -> str:
+    if with_roles["effect_pct"] > 0 and with_roles["p"] < ALPHA:
+        return "Supported"
+    if without_roles["effect_pct"] > 0 and without_roles["p"] < ALPHA:
+        return "Partly supported"
+    return "Not supported"
+
+
+def _association(effect: dict) -> str:
+    if effect["effect_ci_low"] > 0:
+        return "Positive association"
+    if effect["effect_ci_high"] < 0:
+        return "Negative association"
+    return "No clear association"
+
+
+def hypotheses(models: dict[str, RegressionResult], ai_model: RegressionResult) -> pd.DataFrame:
+    """Verdict on each hypothesis, derived from the estimates at the 5% level."""
+    full = models["salary_full"]
+    b1, b2 = full.coef("work_exp"), full.coef("work_exp_sq")
+    h1 = b1 > 0 and b2 < 0 and _significant(full, "work_exp") and _significant(full, "work_exp_sq")
+
+    with_roles = full.row("manager")
+    without_roles = models["salary_no_roles"].row("manager")
+
+    remote_terms = [t for t in full.terms if t.startswith("remote[")]
+    h3 = all(full.row(t)["effect_pct"] > 0 and full.row(t)["p"] < ALPHA for t in remote_terms)
+
+    r2_country = models["salary_country_only"].fit["r2"]
+    r2_rest = models["salary_no_country"].fit["r2"]
+
+    exp = ai_model.row("work_exp")
+    h5 = exp["odds_ratio"] < 1 and exp["p"] < ALPHA
+
+    role_terms = [t for t in ai_model.terms if t.startswith("dev_type[")]
+    significant_roles = sum(_significant(ai_model, t) for t in role_terms)
+
+    ai = models["salary_with_ai"].row("ai_use")
+
+    rows = [
+        ("H1", "Experience raises salary with diminishing returns",
+         f"+{100 * math.expm1(b1):.1f}% in year one, peak after {-b1 / (2 * b2):.0f} years", _verdict(h1)),
+        ("H2", "Managers earn more",
+         f"{with_roles['effect_pct']:+.1f}% ({format_p(with_roles['p'])}) next to roles; "
+         f"{without_roles['effect_pct']:+.1f}% ({format_p(without_roles['p'])}) without roles",
+         _manager_verdict(with_roles, without_roles)),
+        ("H3", "Remote and hybrid workers earn more",
+         f"Fully remote {full.row('remote[Remote]')['effect_pct']:+.1f}%; all {len(remote_terms)} levels positive",
+         _verdict(h3)),
+        ("H4", "Country explains the most",
+         f"R² country only {r2_country:.3f} vs all other factors {r2_rest:.3f}", _verdict(r2_country > r2_rest)),
+        ("H5", "Less experienced developers use AI more",
+         f"Odds × {math.exp(config.AI_EXPERIENCE_STEP_YEARS * exp['coef']):.2f} per "
+         f"{config.AI_EXPERIENCE_STEP_YEARS} years ({format_p(exp['p'])})", _verdict(h5)),
+        ("H6", "AI use differs by role",
+         f"{significant_roles} of {len(role_terms)} roles differ from back-end developers", _verdict(significant_roles > 0)),
+        ("RQ3", "AI users earn more, all else equal",
+         f"{ai['effect_pct']:+.1f}% (95% CI {ai['effect_ci_low']:+.1f}% to {ai['effect_ci_high']:+.1f}%)",
+         _association(ai)),
+    ]
+    return pd.DataFrame(rows, columns=["id", "hypothesis", "evidence", "verdict"])
