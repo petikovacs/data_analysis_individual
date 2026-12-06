@@ -75,3 +75,14 @@ python scripts/clean_data.py
 
 The full log is written to `results/cleaning_log.csv`; missing values per variable and the
 rule applied to each are in `results/missing_values.csv`.
+
+## Exploratory analysis
+
+```bash
+python scripts/run_eda.py
+```
+
+Descriptive tables are written to `results/tables/` (salary by country, role, work arrangement,
+organisation size, education, manager status and experience; AI-use rates by the same groups).
+Headline numbers are collected in `results/results.json`, which is the single source for the
+figures quoted in the report.
