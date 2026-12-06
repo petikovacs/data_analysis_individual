@@ -104,3 +104,14 @@ bachelor's degree. The salary model is also estimated for the USA only and for E
 countries only as a robustness check. Both regressions are implemented in NumPy
 (`so_survey/models.py`) and tested against `numpy.linalg.lstsq`, the HC1 sandwich formula and
 simulated data. Coefficient tables are written to `results/tables/coef_*.csv`.
+
+## Figures and dashboard
+
+```bash
+python scripts/make_figures.py            # add --offline to embed plotly.js
+```
+
+- `results/figures/fig1…fig7_*.png` – static figures for the report.
+- `results/dashboard.html` – interactive dashboard: open it in a browser. It tells the story
+  for a non-specialist audience, with hover details, a country picker, a data table under
+  every chart and a light/dark theme. Without `--offline` it loads plotly.js from the CDN.

@@ -3,6 +3,27 @@
 All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.6.0] - 2026-12-06 – Figures and interactive dashboard
+
+### Added
+- `so_survey.figure_data` prepares the data behind every chart from the cleaned
+  samples and fitted models, so the report figures and the dashboard show the
+  same numbers.
+- `so_survey.figures`: seven report figures in `results/figures/` – median
+  salary by country (Hungary highlighted), experience profile, salary effects
+  by factor with 95% CI, remote premium within the USA and Europe, AI-use
+  frequency, AI use by experience, AI odds ratios by role.
+- `so_survey.dashboard`: single-file interactive dashboard
+  `results/dashboard.html` for a non-specialist audience – headline numbers,
+  plain-English takeaways, hover tooltips, country picker with a profile card,
+  factor tabs, a "Show data" table under every chart, light and dark theme.
+- `so_survey.theme`: shared colour tokens, checked for colour-vision deficiency
+  and contrast in light and dark mode.
+- `scripts/make_figures.py` renders both; `--offline` embeds plotly.js so the
+  dashboard works without internet.
+- Tests for labels, effect grouping, experience curve, odds-ratio table,
+  ordinal numbers and HTML table escaping.
+
 ## [0.5.0] - 2026-12-06 – Regression models
 
 ### Added
