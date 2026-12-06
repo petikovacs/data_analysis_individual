@@ -1,0 +1,9 @@
+[project]
+name = "so-survey"
+version = "0.7.0"
+description = "Stack Overflow Developer Survey 2025: developer salaries and AI tool use"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
