@@ -3,6 +3,24 @@
 All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.0] - 2026-12-05 – Exploratory data analysis
+
+### Added
+- `so_survey.eda` computes descriptive statistics for both samples:
+  numeric summary of salary and experience; salary distribution (n, share,
+  median, mean, quartiles, rank by median) by country, role, work arrangement,
+  organisation size, education, manager status and experience band; AI-use
+  frequency distribution; AI-use rate by role, work arrangement, organisation
+  size, education, country and experience band; salary by AI-use frequency.
+- Ordinal groups keep their natural order; the "Other" group is not ranked.
+- `so_survey.reporting` writes tables to `results/tables/*.csv` (rounded to two
+  decimals) and keeps `results/results.json` as the single source of headline
+  numbers, one section per analysis step.
+- `scripts/run_eda.py` produces 16 tables and the `eda` section of
+  `results/results.json` (median salary $81,210; Hungary $45,688, 26th of 32
+  countries; 80.8% use AI tools, 50.7% daily).
+- Tests for experience bands, group tables, ordering and results merging.
+
 ## [0.3.0] - 2026-12-05 – Data cleaning
 
 ### Added

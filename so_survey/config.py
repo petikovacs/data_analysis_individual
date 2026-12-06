@@ -26,6 +26,7 @@ RESULTS_CSV = RAW_DIR / "results.csv"
 SCHEMA_CSV = RAW_DIR / "schema.csv"
 CSV_ENCODING = "utf-8-sig"
 
+RESULTS_JSON = RESULTS_DIR / "results.json"
 CLEANING_LOG_CSV = RESULTS_DIR / "cleaning_log.csv"
 MISSING_VALUES_CSV = RESULTS_DIR / "missing_values.csv"
 
