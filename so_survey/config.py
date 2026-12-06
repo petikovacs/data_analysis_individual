@@ -46,3 +46,20 @@ SALARY_MODEL_COLUMNS = [
 AI_MODEL_COLUMNS = [
     "ai_use", "work_exp", "dev_type", "remote", "org_size", "education", "country",
 ]
+
+REFERENCE_LEVELS = {
+    "country": "United States of America",
+    "dev_type": "Developer, back-end",
+    "remote": "In-person",
+    "org_size": "20-99",
+    "education": "Bachelor's",
+}
+EUROPE_REFERENCE_COUNTRY = "Germany"
+EUROPEAN_COUNTRIES = [
+    "Austria", "Belgium", "Bulgaria", "Czech Republic", "Denmark", "Finland",
+    "France", "Germany", "Greece", "Hungary", "Ireland", "Italy", "Netherlands",
+    "Norway", "Poland", "Portugal", "Romania", "Spain", "Sweden", "Switzerland",
+    "Ukraine", "United Kingdom of Great Britain and Northern Ireland",
+]
+EXPERIENCE_EVALUATION_YEARS = [0, 10, 20]
+AI_EXPERIENCE_STEP_YEARS = 10

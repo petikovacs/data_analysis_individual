@@ -3,6 +3,33 @@
 All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.0] - 2026-12-06 – Regression models
+
+### Added
+- `so_survey.models`: OLS with HC1 heteroskedasticity-robust standard errors and
+  logistic regression fitted by IRLS, both in NumPy; treatment-coded design
+  matrices; AUC via the Mann-Whitney statistic; experience profile (marginal
+  return per year and peak of the quadratic).
+- `so_survey.analysis` specifies the models and collects the numbers for each
+  hypothesis:
+  - RQ1 salary model (n = 15,486, R² = 0.585) with variants without roles (H2),
+    country only and without country (H4).
+  - Robustness checks: the salary model for the USA only and for European
+    countries only (Germany as reference).
+  - RQ2 AI-use logit (n = 20,450, AUC = 0.66, McFadden pseudo-R² = 0.052).
+  - RQ3 salary model with the AI-use indicator (+4.2%, 95% CI +2.0% to +6.5%).
+- `scripts/run_models.py` writes a coefficient table per model to
+  `results/tables/coef_*.csv` and the `models` section of `results/results.json`.
+- Tests: OLS against `numpy.linalg.lstsq`, HC1 against the sandwich formula,
+  R², logit on simulated data, AUC, design matrix, experience peak.
+
+### Changed
+- Work arrangement keeps all five survey answers (in-person, two hybrid
+  variants, "your choice", remote) instead of three merged levels.
+- Rare countries and roles are determined once in the salary sample and the same
+  lists are applied to the AI sample, so both models share the same categories.
+- EDA tables regenerated accordingly.
+
 ## [0.4.0] - 2026-12-05 – Exploratory data analysis
 
 ### Added

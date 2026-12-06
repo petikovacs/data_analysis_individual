@@ -11,13 +11,22 @@ import pandas as pd
 
 from so_survey import config
 
-REMOTE_LEVELS = ["In-person", "Hybrid", "Remote"]
+REMOTE_LEVELS = [
+    "In-person", "Hybrid, mostly in-person", "Hybrid, mostly flexible", "Your choice", "Remote",
+]
 ORG_SIZE_LEVELS = [
     "<20", "20-99", "100-499", "500-999", "1,000-4,999", "5,000-9,999", "10,000+",
 ]
 EDUCATION_LEVELS = ["Below bachelor's", "Bachelor's", "Master's", "Doctoral/professional"]
 AI_FREQUENCY_LEVELS = ["Daily", "Weekly", "Monthly or less", "Plans to", "Does not plan to"]
 
+_REMOTE_MAP = {
+    "In-person": "In-person",
+    "Hybrid (some remote, leans heavy to in-person)": "Hybrid, mostly in-person",
+    "Hybrid (some in-person, leans heavy to flexibility)": "Hybrid, mostly flexible",
+    "Your choice (very flexible, you can come in when you want or just as needed)": "Your choice",
+    "Remote": "Remote",
+}
 _ORG_SIZE_MAP = {
     "Less than 20 employees": "<20",
     "20 to 99 employees": "20-99",
@@ -77,16 +86,8 @@ def _categorical(values: pd.Series, levels: list[str]) -> pd.Series:
 
 
 def recode_remote(raw: pd.Series) -> pd.Series:
-    """Collapse ``RemoteWork`` into In-person / Hybrid / Remote.
-
-    Both hybrid answers and "Your choice (very flexible ...)" count as Hybrid.
-    """
-    text = raw.astype("string")
-    out = pd.Series(pd.NA, index=raw.index, dtype="string")
-    out[text == "In-person"] = "In-person"
-    out[text == "Remote"] = "Remote"
-    out[text.str.startswith("Hybrid", na=False) | text.str.startswith("Your choice", na=False)] = "Hybrid"
-    return pd.Series(_categorical(out, REMOTE_LEVELS), index=raw.index)
+    """Shorten the five ``RemoteWork`` answers, ordered from in-person to remote."""
+    return pd.Series(_categorical(raw.map(_REMOTE_MAP), REMOTE_LEVELS), index=raw.index)
 
 
 def recode_org_size(raw: pd.Series) -> pd.Series:
@@ -157,26 +158,46 @@ def recode(df: pd.DataFrame) -> pd.DataFrame:
     return out[DERIVED_COLUMNS]
 
 
-def lump_rare(values: pd.Series, min_count: int, other: str = config.OTHER) -> pd.Series:
-    """Replace categories with fewer than ``min_count`` observations by ``other``."""
+def frequent_levels(values: pd.Series, min_count: int) -> list[str]:
+    """Categories with at least ``min_count`` observations."""
     counts = values.value_counts()
-    keep = counts.index[counts >= min_count]
+    return sorted(counts.index[counts >= min_count])
+
+
+def lump_to(values: pd.Series, keep: list[str], other: str = config.OTHER) -> pd.Series:
+    """Replace every category not in ``keep`` by ``other``; missing values stay missing."""
     return values.where(values.isin(keep) | values.isna(), other)
 
 
-def _lump_categories(df: pd.DataFrame) -> pd.DataFrame:
-    df = df.copy()
-    df["country"] = lump_rare(df["country"], config.MIN_COUNTRY_RESPONSES)
-    df["dev_type"] = lump_rare(df["dev_type"], config.MIN_DEV_TYPE_RESPONSES)
-    return df
+def lump_rare(values: pd.Series, min_count: int, other: str = config.OTHER) -> pd.Series:
+    """Replace categories with fewer than ``min_count`` observations by ``other``."""
+    return lump_to(values, frequent_levels(values, min_count), other)
+
+
+def category_levels(salary: pd.DataFrame) -> dict[str, list[str]]:
+    """Countries and roles frequent enough in the salary sample to keep as separate levels.
+
+    The same lists are applied to both samples, so the salary and AI models share
+    the same country and role categories.
+    """
+    return {
+        "country": frequent_levels(salary["country"], config.MIN_COUNTRY_RESPONSES),
+        "dev_type": frequent_levels(salary["dev_type"], config.MIN_DEV_TYPE_RESPONSES),
+    }
+
+
+def _apply_levels(df: pd.DataFrame, levels: dict[str, list[str]]) -> pd.DataFrame:
+    return df.assign(**{column: lump_to(df[column], keep) for column, keep in levels.items()})
 
 
 def _complete_cases(df: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
     return df.dropna(subset=columns)
 
 
-def salary_sample(data: pd.DataFrame, log: CleaningLog) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Build the salary sample and its complete-case model sample (RQ1, RQ3)."""
+def salary_sample(
+    data: pd.DataFrame, log: CleaningLog
+) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, list[str]]]:
+    """Build the salary sample, its complete-case model sample (RQ1, RQ3) and the kept categories."""
     name = "salary"
     df = data[data["main_branch"] == config.PROFESSIONAL_DEVELOPER]
     log.record(name, "Professional developers", df, "MainBranch")
@@ -191,14 +212,20 @@ def salary_sample(data: pd.DataFrame, log: CleaningLog) -> tuple[pd.DataFrame, p
     df = df[df["salary"].between(lo, hi)]
     log.record(name, "Trim 1st-99th percentile", df, f"${lo:,.0f} - ${hi:,.0f}")
 
-    df = _lump_categories(df)
+    levels = category_levels(df)
+    df = _apply_levels(df, levels)
     model = _complete_cases(df, config.SALARY_MODEL_COLUMNS)
     log.record(name, "Complete cases for salary model", model, ", ".join(config.SALARY_MODEL_COLUMNS))
-    return df, model
+    return df, model, levels
 
 
-def ai_sample(data: pd.DataFrame, log: CleaningLog) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Build the AI-use sample and its complete-case model sample (RQ2)."""
+def ai_sample(
+    data: pd.DataFrame, log: CleaningLog, levels: dict[str, list[str]]
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Build the AI-use sample and its complete-case model sample (RQ2).
+
+    Countries and roles are merged using the salary-sample ``levels``.
+    """
     name = "ai"
     df = data[data["main_branch"] == config.PROFESSIONAL_DEVELOPER]
     log.record(name, "Professional developers", df, "MainBranch")
@@ -206,7 +233,7 @@ def ai_sample(data: pd.DataFrame, log: CleaningLog) -> tuple[pd.DataFrame, pd.Da
     df = df[df["ai_use"].notna() & df["work_exp"].notna()]
     log.record(name, "Answered AI question with work experience", df, "AISelect, WorkExp")
 
-    df = _lump_categories(df)
+    df = _apply_levels(df, levels)
     model = _complete_cases(df, config.AI_MODEL_COLUMNS)
     log.record(name, "Complete cases for AI model", model, ", ".join(config.AI_MODEL_COLUMNS))
     return df, model
@@ -215,12 +242,12 @@ def ai_sample(data: pd.DataFrame, log: CleaningLog) -> tuple[pd.DataFrame, pd.Da
 _MISSING_RULES = {
     "log_salary": "Rows without salary dropped; salary < $1,000 and outside 1st-99th percentile dropped",
     "work_exp": "Values above 50 years set to missing; complete-case analysis",
-    "dev_type": "'Other (please specify)' and roles with < 150 responses merged into 'Other'",
+    "dev_type": "'Other (please specify)' and roles with < 150 responses in the salary sample merged into 'Other'",
     "manager": "Neither individual contributor nor people manager = missing",
-    "remote": "Two hybrid answers and 'Your choice' merged into 'Hybrid'",
+    "remote": "Complete-case analysis",
     "org_size": "'Just me' and 'I don't know' set to missing",
     "education": "'Other (please specify)' set to missing",
-    "country": "Countries with < 100 responses merged into 'Other'",
+    "country": "Countries with < 100 responses in the salary sample merged into 'Other'",
     "ai_use": "Non-respondents dropped from the AI sample",
 }
 
@@ -250,8 +277,8 @@ def clean(raw: pd.DataFrame) -> CleanedData:
     log = CleaningLog()
     log.record("raw", "Raw survey responses", raw, "results.csv")
     data = recode(raw)
-    salary, salary_model = salary_sample(data, log)
-    ai, ai_model = ai_sample(data, log)
+    salary, salary_model, levels = salary_sample(data, log)
+    ai, ai_model = ai_sample(data, log, levels)
     return CleanedData(
         salary=salary,
         salary_model=salary_model,
