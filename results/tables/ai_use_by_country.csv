@@ -1,26 +1,17 @@
 country,n,ai_use_pct
-Pakistan,166,94.58
-"Iran, Islamic Republic of...",120,93.33
-Colombia,123,91.87
 Ukraine,765,90.72
-Bangladesh,131,90.08
 Israel,233,89.7
-Indonesia,114,89.47
 Brazil,603,89.05
 India,1551,89.04
-Other,2341,88.94
+Other,3827,88.14
 Greece,185,88.11
-China,151,88.08
 Turkey,204,86.76
 Spain,550,86.55
 Portugal,218,85.78
-Argentina,161,85.71
-Serbia,124,85.48
 Italy,595,84.71
 Bulgaria,196,84.69
 Mexico,208,84.62
 Romania,241,84.23
-Slovakia,110,83.64
 Poland,656,83.38
 Czech Republic,385,82.6
 Austria,308,82.14
@@ -30,7 +21,6 @@ Sweden,495,79.8
 South Africa,183,79.78
 Switzerland,405,79.75
 New Zealand,176,79.55
-Japan,145,78.62
 Norway,182,78.57
 Belgium,234,77.78
 Denmark,242,77.69
@@ -40,6 +30,5 @@ Ireland,165,76.97
 Canada,948,76.79
 Australia,587,76.66
 United States of America,5218,75.43
-Russian Federation,141,75.18
 France,1025,73.27
 United Kingdom of Great Britain and Northern Ireland,1523,70.39

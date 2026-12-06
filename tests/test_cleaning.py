@@ -4,17 +4,21 @@ import pandas as pd
 from so_survey import cleaning
 
 
-def test_remote_merges_hybrid_and_flexible():
+def test_remote_keeps_five_ordered_levels():
     raw = pd.Series([
         "Remote",
         "In-person",
         "Hybrid (some remote, leans heavy to in-person)",
+        "Hybrid (some in-person, leans heavy to flexibility)",
         "Your choice (very flexible, you can come in when you want or just as needed)",
         np.nan,
     ])
     out = cleaning.recode_remote(raw)
-    assert out.tolist()[:4] == ["Remote", "In-person", "Hybrid", "Hybrid"]
-    assert pd.isna(out.iloc[4])
+    assert out.tolist()[:5] == [
+        "Remote", "In-person", "Hybrid, mostly in-person", "Hybrid, mostly flexible", "Your choice",
+    ]
+    assert pd.isna(out.iloc[5])
+    assert out.cat.ordered
 
 
 def test_org_size_drops_freelancers_and_unknown():
@@ -67,6 +71,13 @@ def test_lump_rare_keeps_missing():
     out = cleaning.lump_rare(values, min_count=2)
     assert out.tolist()[:4] == ["A", "A", "A", "Other"]
     assert pd.isna(out.iloc[4])
+
+
+def test_lump_to_uses_given_levels():
+    values = pd.Series(["A", "B", "C", np.nan])
+    out = cleaning.lump_to(values, ["A", "C"])
+    assert out.tolist()[:3] == ["A", "Other", "C"]
+    assert pd.isna(out.iloc[3])
 
 
 def _raw_frame(n: int = 200) -> pd.DataFrame:

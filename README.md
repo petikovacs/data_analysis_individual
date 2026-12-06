@@ -86,3 +86,21 @@ Descriptive tables are written to `results/tables/` (salary by country, role, wo
 organisation size, education, manager status and experience; AI-use rates by the same groups).
 Headline numbers are collected in `results/results.json`, which is the single source for the
 figures quoted in the report.
+
+## Models
+
+```bash
+python scripts/run_models.py
+```
+
+| Model | Method | n | Fit |
+|---|---|---:|---|
+| RQ1 – log salary | OLS, HC1 robust SE | 15,486 | R² = 0.585 |
+| RQ2 – AI-tool use | Logit (IRLS) | 20,450 | AUC = 0.66, pseudo-R² = 0.052 |
+| RQ3 – log salary + AI use | OLS, HC1 robust SE | 15,131 | R² = 0.586 |
+
+Reference categories: United States, back-end developer, in-person work, 20–99 employees,
+bachelor's degree. The salary model is also estimated for the USA only and for European
+countries only as a robustness check. Both regressions are implemented in NumPy
+(`so_survey/models.py`) and tested against `numpy.linalg.lstsq`, the HC1 sandwich formula and
+simulated data. Coefficient tables are written to `results/tables/coef_*.csv`.
